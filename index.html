@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Marina — uma carta que não cabia em papel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Lora:ital,wght@0,400;0,500;1,400&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-deep:#0E1226;
+    --navy:#171C38;
+    --parchment:#F3E9D2;
+    --parchment-dim:#e8dcbd;
+    --gold:#C9A227;
+    --gold-soft:#e3c667;
+    --rose:#C97B84;
+    --ink:#2B2416;
+    --ink-soft:#5a4f3c;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--navy-deep);
+    color:var(--parchment);
+    font-family:'Lora', serif;
+    overflow-x:hidden;
+  }
+  h1,h2,h3, .display{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    letter-spacing:.01em;
+  }
+  .script{
+    font-family:'Caveat', cursive;
+  }
+  a{color:var(--gold-soft);}
+
+  /* ---------- stars bg ---------- */
+  .stars{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      radial-gradient(1.5px 1.5px at 20% 30%, rgba(243,233,210,.5), transparent),
+      radial-gradient(1.5px 1.5px at 70% 60%, rgba(243,233,210,.4), transparent),
+      radial-gradient(1px 1px at 40% 80%, rgba(243,233,210,.35), transparent),
+      radial-gradient(1.5px 1.5px at 85% 20%, rgba(243,233,210,.4), transparent),
+      radial-gradient(1px 1px at 60% 10%, rgba(243,233,210,.3), transparent),
+      radial-gradient(1.5px 1.5px at 10% 65%, rgba(243,233,210,.4), transparent);
+    background-size: 100% 100%;
+    opacity:.7;
+  }
+
+  section{position:relative; z-index:1;}
+
+  /* ---------- HERO / ENVELOPE ---------- */
+  .hero{
+    min-height:100svh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+    padding:2rem 1.5rem;
+    gap:2rem;
+  }
+  .hero-eyebrow{
+    font-family:'Lora', serif;
+    font-size:.72rem;
+    letter-spacing:.28em;
+    text-transform:uppercase;
+    color:var(--gold-soft);
+    opacity:.85;
+  }
+  .envelope-wrap{
+    perspective:1400px;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .envelope{
+    position:relative;
+    width:min(78vw, 320px);
+    height:calc(min(78vw, 320px) * 0.66);
+  }
+  .env-body{
+    position:absolute; inset:0;
+    background:linear-gradient(180deg, var(--parchment), var(--parchment-dim));
+    border-radius:6px;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.6), 0 0 0 1px rgba(201,162,39,.25);
+  }
+  .env-body::before,
+  .env-body::after{
+    content:"";
+    position:absolute; top:0; width:50%; height:100%;
+  }
+  .env-flap{
+    position:absolute; top:0; left:0; width:100%; height:58%;
+    background:linear-gradient(160deg, var(--parchment), #e2d3a8);
+    clip-path:polygon(0 0, 100% 0, 50% 90%);
+    transform-origin:top;
+    transform:rotateX(0deg);
+    transition:transform 1s cubic-bezier(.6,.05,.25,1);
+    z-index:3;
+    border-radius:6px 6px 0 0;
+  }
+  .envelope.open .env-flap{
+    transform:rotateX(180deg);
+  }
+  .seal{
+    position:absolute; top:52%; left:50%; transform:translate(-50%,-50%);
+    width:56px; height:56px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #d98a92, var(--rose) 70%);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 14px rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.15);
+    z-index:4;
+    transition:opacity .4s ease, transform .4s ease;
+  }
+  .envelope.open .seal{ opacity:0; transform:translate(-50%,-50%) scale(.6); }
+  .seal svg{ width:22px; height:22px; }
+
+  .letter-paper{
+    position:absolute; left:6%; right:6%; bottom:6%;
+    height:82%;
+    background:#fbf6e8;
+    border-radius:4px;
+    box-shadow:0 10px 30px rgba(0,0,0,.3);
+    z-index:2;
+    transform:translateY(6%);
+    transition:transform 1s cubic-bezier(.6,.05,.25,1) .15s;
+  }
+  .envelope.open .letter-paper{
+    transform:translateY(-46%);
+  }
+  .letter-paper span{
+    position:absolute; left:14%; right:14%; height:1px; background:rgba(43,36,22,.12);
+  }
+  .letter-paper span:nth-child(1){ top:26%; }
+  .letter-paper span:nth-child(2){ top:40%; }
+  .letter-paper span:nth-child(3){ top:54%; }
+
+  .hero-hint{
+    font-size:.95rem; color:var(--parchment); opacity:.75;
+    transition:opacity .5s ease;
+  }
+  .envelope.open ~ .hero-hint{ opacity:0; }
+
+  /* ---------- LETTER SECTION ---------- */
+  .letter-section{
+    max-width:640px; margin:0 auto;
+    padding:5rem 1.5rem 6rem;
+    opacity:0; transform:translateY(24px);
+    transition:opacity .9s ease, transform .9s ease;
+  }
+  .letter-section.show{ opacity:1; transform:translateY(0); }
+  .letter-card{
+    background:var(--parchment);
+    color:var(--ink);
+    border-radius:8px;
+    padding:clamp(2rem, 5vw, 3.5rem);
+    box-shadow:0 30px 70px -20px rgba(0,0,0,.5);
+    position:relative;
+  }
+  .letter-card::before{
+    content:"";
+    position:absolute; inset:0; border-radius:8px;
+    box-shadow:inset 0 0 0 1px rgba(201,162,39,.35);
+    pointer-events:none;
+  }
+  .letter-card h2{
+    font-size:clamp(1.7rem, 4vw, 2.3rem);
+    margin:0 0 1.4rem;
+    color:var(--ink);
+  }
+  .letter-card p{
+    font-size:1.05rem; line-height:1.85;
+    color:var(--ink-soft);
+    margin:0 0 1.1rem;
+  }
+  .signoff{
+    margin-top:1.8rem;
+    font-family:'Caveat', cursive;
+    font-size:2.1rem;
+    color:var(--rose);
+  }
+  .counter{
+    margin-top:2.4rem;
+    padding-top:1.8rem;
+    border-top:1px dashed rgba(43,36,22,.25);
+    display:flex; gap:1.6rem; flex-wrap:wrap;
+    justify-content:center;
+  }
+  .counter div{ text-align:center; min-width:64px; }
+  .counter .num{
+    font-family:'Cormorant Garamond', serif;
+    font-size:2rem; font-weight:600; color:var(--rose);
+    display:block; line-height:1;
+  }
+  .counter .lbl{
+    font-size:.68rem; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--ink-soft); opacity:.8;
+  }
+
+  /* ---------- TIMELINE / VARAL ---------- */
+  .timeline-section{
+    padding:2rem 1.5rem 6rem;
+    max-width:1080px; margin:0 auto;
+  }
+  .tl-head{ text-align:center; margin-bottom:3.5rem; }
+  .tl-head h2{ font-size:clamp(1.8rem,4vw,2.6rem); margin:0 0 .6rem; }
+  .tl-head p{ color:rgba(243,233,210,.65); font-size:.95rem; margin:0; }
+
+  .clothesline{
+    position:relative;
+    display:flex;
+    gap:clamp(1.2rem, 4vw, 3rem);
+    flex-wrap:wrap;
+    justify-content:center;
+    padding-top:2.5rem;
+  }
+  .clothesline::before{
+    content:"";
+    position:absolute; top:0; left:2%; right:2%; height:2px;
+    background:linear-gradient(90deg, transparent, var(--gold) 8%, var(--gold) 92%, transparent);
+    opacity:.55;
+  }
+  .polaroid{
+    background:#fbf6e8;
+    padding:.7rem .7rem 1.1rem;
+    width:168px;
+    border-radius:2px;
+    box-shadow:0 18px 30px -12px rgba(0,0,0,.55);
+    opacity:0; transform:translateY(28px) rotate(var(--tilt,0deg));
+    transition:opacity .7s ease, transform .7s ease;
+  }
+  .polaroid.show{ opacity:1; transform:translateY(0) rotate(var(--tilt,0deg)); }
+  .polaroid:nth-child(1){ --tilt:-4deg; }
+  .polaroid:nth-child(2){ --tilt:3deg; margin-top:1.4rem; }
+  .polaroid:nth-child(3){ --tilt:-2deg; }
+  .polaroid:nth-child(4){ --tilt:4deg; margin-top:1.4rem; }
+  .polaroid:nth-child(5){ --tilt:-3deg; }
+  .pin{
+    position:absolute; top:-8px; left:50%; transform:translateX(-50%);
+    width:12px; height:12px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--gold-soft), var(--gold));
+    box-shadow:0 3px 6px rgba(0,0,0,.4);
+  }
+  .polaroid{ position:relative; }
+  .photo{
+    height:130px; border-radius:1px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.9rem;
+  }
+  .photo.p1{ background:linear-gradient(135deg,#e7c9a9,#c98f6b); }
+  .photo.p2{ background:linear-gradient(135deg,#9fd1d9,#4f93a0); }
+  .photo.p3{ background:linear-gradient(135deg,#e9b6c1,#c97b84); }
+  .photo.p4{ background:linear-gradient(135deg,#cdd9a6,#8fa661); }
+  .photo.p5{ background:linear-gradient(135deg,#e3c667,#c9a227); }
+  .polaroid .cap-date{
+    display:block; margin-top:.6rem;
+    font-size:.68rem; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--ink-soft); opacity:.75; text-align:center;
+  }
+  .polaroid .cap-text{
+    display:block; margin-top:.15rem;
+    font-family:'Cormorant Garamond', serif; font-size:1.02rem;
+    color:var(--ink); text-align:center; line-height:1.25;
+  }
+
+  /* ---------- CLOSING ---------- */
+  .closing{
+    min-height:70svh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; gap:1.6rem;
+    padding:4rem 1.5rem 5rem;
+  }
+  .closing h2{
+    font-size:clamp(1.9rem, 5vw, 2.8rem);
+    max-width:520px; line-height:1.2; margin:0;
+  }
+  .closing p{
+    color:rgba(243,233,210,.7); max-width:440px; margin:0;
+  }
+  .reveal-btn{
+    margin-top:.8rem;
+    background:var(--rose);
+    color:#fff8f0;
+    border:none; border-radius:999px;
+    padding:.95rem 2.2rem;
+    font-family:'Lora', serif; font-size:.95rem; letter-spacing:.03em;
+    cursor:pointer;
+    box-shadow:0 14px 30px -10px rgba(201,123,132,.6);
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .reveal-btn:hover{ transform:translateY(-2px); box-shadow:0 18px 36px -10px rgba(201,123,132,.75); }
+  .reveal-btn:active{ transform:translateY(0); }
+  .final-msg{
+    font-family:'Caveat', cursive;
+    font-size:2.1rem;
+    color:var(--gold-soft);
+    max-width:480px;
+    opacity:0; transform:scale(.9);
+    transition:opacity .6s ease, transform .6s ease;
+    min-height:2.6rem;
+  }
+  .final-msg.show{ opacity:1; transform:scale(1); }
+
+  .confetti-layer{
+    position:fixed; inset:0; pointer-events:none; z-index:50; overflow:hidden;
+  }
+  .heart-bit{
+    position:absolute; top:-5%; font-size:1.1rem; opacity:.9;
+    animation: fall linear forwards;
+  }
+  @keyframes fall{
+    to{ transform:translateY(115vh) rotate(360deg); opacity:0; }
+  }
+
+  /* ---------- FOOTER / DEMO BADGE ---------- */
+  footer{
+    border-top:1px solid rgba(201,162,39,.25);
+    padding:3rem 1.5rem 3.5rem;
+    text-align:center;
+  }
+  .badge{
+    display:inline-block; font-size:.68rem; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--gold-soft); border:1px solid rgba(201,162,39,.4);
+    padding:.35rem .9rem; border-radius:999px; margin-bottom:1rem;
+  }
+  footer p{ color:rgba(243,233,210,.7); max-width:460px; margin:0 auto 1.2rem; font-size:.92rem; }
+  footer .brand{ font-family:'Cormorant Garamond', serif; font-size:1.3rem; color:var(--parchment); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition-duration:.01ms !important; animation-duration:.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars"></div>
+
+<section class="hero">
+  <span class="hero-eyebrow">uma carta interativa</span>
+  <div class="envelope-wrap" id="envelopeWrap">
+    <div class="envelope" id="envelope">
+      <div class="env-body"></div>
+      <div class="letter-paper">
+        <span></span><span></span><span></span>
+      </div>
+      <div class="env-flap"></div>
+      <div class="seal">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 20s-7-4.4-9.6-9.1C.7 7.6 2.3 4.5 5.4 4c2-.3 3.6.7 4.6 2.3C11 4.7 12.6 3.7 14.6 4c3.1.5 4.7 3.6 3 6.9C15 15.6 12 20 12 20z" fill="#fbf6e8"/></svg>
+      </div>
+    </div>
+  </div>
+  <p class="hero-hint">toque no envelope para abrir</p>
+</section>
+
+<section class="letter-section" id="letterSection">
+  <div class="letter-card">
+    <h2>Para Marina,</h2>
+    <p>Eu podia ter te chamado pra sair de qualquer outro jeito. Um recado, uma ligação. Mas achei que você merecia algo que não coubesse todo de uma vez — por isso fiz essa carta pra ser aberta aos poucos, do jeito que eu fui te conhecendo.</p>
+    <p>Cada parte daqui guarda um pedacinho do que a gente construiu até hoje. Desce a página comigo.</p>
+    <div class="signoff">com amor, Rafael</div>
+    <div class="counter" id="counter">
+      <div><span class="num" id="c-days">0</span><span class="lbl">dias</span></div>
+      <div><span class="num" id="c-hours">0</span><span class="lbl">horas</span></div>
+      <div><span class="num" id="c-min">0</span><span class="lbl">minutos</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="timeline-section">
+  <div class="tl-head">
+    <h2>Nosso varal de memórias</h2>
+    <p>Alguns momentos que penduramos pelo caminho</p>
+  </div>
+  <div class="clothesline" id="clothesline">
+    <div class="polaroid"><div class="pin"></div>
+      <div class="photo p1">📍</div>
+      <span class="cap-date">Mar. 2022</span>
+      <span class="cap-text">O café perto de casa</span>
+    </div>
+    <div class="polaroid"><div class="pin"></div>
+      <div class="photo p2">✈️</div>
+      <span class="cap-date">Jul. 2022</span>
+      <span class="cap-text">Primeira viagem, Ilhabela</span>
+    </div>
+    <div class="polaroid"><div class="pin"></div>
+      <div class="photo p3">💌</div>
+      <span class="cap-date">Nov. 2022</span>
+      <span class="cap-text">O dia do "eu te amo"</span>
+    </div>
+    <div class="polaroid"><div class="pin"></div>
+      <div class="photo p4">🎄</div>
+      <span class="cap-date">Dez. 2023</span>
+      <span class="cap-text">Primeiro Natal juntos</span>
+    </div>
+    <div class="polaroid"><div class="pin"></div>
+      <div class="photo p5">❤️</div>
+      <span class="cap-date">Hoje</span>
+      <span class="cap-text">Escrevendo essa carta</span>
+    </div>
+  </div>
+</section>
+
+<section class="closing">
+  <h2>O melhor capítulo ainda não foi escrito</h2>
+  <p>E eu só quero continuar escrevendo ele com você.</p>
+  <button class="reveal-btn" id="revealBtn">toque aqui</button>
+  <div class="final-msg" id="finalMsg">Vamos continuar essa história?</div>
+</section>
+
+<footer>
+  <span class="badge">demonstração · Talismã</span>
+  <p class="brand">Essa carta foi feita pra mostrar o que é possível.</p>
+  <p>Cada carta interativa é personalizada com a história, as fotos e a data de vocês. Perfeita pra Dia dos Namorados, aniversário de namoro ou um pedido especial.</p>
+</footer>
+
+<script>
+  // envelope open
+  const wrap = document.getElementById('envelopeWrap');
+  const env = document.getElementById('envelope');
+  const letterSection = document.getElementById('letterSection');
+  let opened = false;
+  wrap.addEventListener('click', () => {
+    if (opened) return;
+    opened = true;
+    env.classList.add('open');
+    setTimeout(() => {
+      letterSection.classList.add('show');
+      letterSection.scrollIntoView({ behavior:'smooth', block:'start' });
+    }, 750);
+  });
+
+  // live counter — demo start date
+  const start = new Date('2022-03-14T00:00:00');
+  function updateCounter(){
+    const now = new Date();
+    let diff = now - start;
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const mins = Math.floor((diff % 3600000) / 60000);
+    document.getElementById('c-days').textContent = days;
+    document.getElementById('c-hours').textContent = hours;
+    document.getElementById('c-min').textContent = mins;
+  }
+  updateCounter();
+  setInterval(updateCounter, 30000);
+
+  // scroll reveal for polaroids
+  const polaroids = document.querySelectorAll('.polaroid');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('show');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.25 });
+  polaroids.forEach((p, i) => {
+    p.style.transitionDelay = (i * 0.12) + 's';
+    io.observe(p);
+  });
+
+  // closing reveal + confetti
+  const btn = document.getElementById('revealBtn');
+  const finalMsg = document.getElementById('finalMsg');
+  let revealed = false;
+  btn.addEventListener('click', () => {
+    if (revealed) return;
+    revealed = true;
+    finalMsg.classList.add('show');
+    burstHearts();
+  });
+
+  function burstHearts(){
+    const layer = document.createElement('div');
+    layer.className = 'confetti-layer';
+    document.body.appendChild(layer);
+    const chars = ['❤','♥','✦'];
+    for (let i = 0; i < 28; i++){
+      const el = document.createElement('span');
+      el.className = 'heart-bit';
+      el.textContent = chars[Math.floor(Math.random()*chars.length)];
+      el.style.left = Math.random()*100 + 'vw';
+      el.style.fontSize = (0.8 + Math.random()*1.2) + 'rem';
+      el.style.color = Math.random() > 0.5 ? '#C97B84' : '#C9A227';
+      el.style.animationDuration = (2.2 + Math.random()*1.8) + 's';
+      el.style.animationDelay = (Math.random()*0.6) + 's';
+      layer.appendChild(el);
+    }
+    setTimeout(() => layer.remove(), 4800);
+  }
+</script>
+
+</body>
+</html>
